@@ -135,13 +135,20 @@ function renderTop(){const p=pool(S.ep,S.ba,S.ct),L=leoRows(S.ep,S.ba);const lb=
  if(!top.length)h+='<tr><td colspan=3 class="sm">Pas de données pour ce filtre</td></tr>';
  h+=`</table><div class="sm" style="margin-top:6px">${p.length} nageurs dans ce filtre</div>`;$('top').innerHTML=h}
 
+const PROG=[
+{t:'18:20',lab:'4x50 m nage libre relais',ep:'',n:'relayeur 3 · série 2 · couloir 6 · engagement 3:00.00'},
+{t:'19:48',lab:'100 m 4 nages',ep:'100m 4 nages M',n:'série 4 · couloir 5 · engagement 2:09.05'},
+{t:'20:24',lab:'50 m brasse',ep:'50m brasse M',n:'série 1 · couloir 5 · sans temps (AT)'},
+{t:'21:02',lab:'4x50 m 4 nages relais',ep:'',n:'relayeur 2 · série 1 · couloir 3 · engagement 5:00.00'}];
 const ALL=[
-['18:20','4x50 m nage libre relais','M','',1,'relayeur 3 · série 2 · couloir 6 · engagement 3:00.00'],
-['19:48','100 m 4 nages','M','100m 4 nages M',1,'série 4 · couloir 5 · engagement 2:09.05'],
-['20:24','50 m brasse','M','50m brasse M',1,'série 1 · couloir 5 · sans temps (AT)'],
-['21:02','4x50 m 4 nages relais','M','',1,'relayeur 2 · série 1 · couloir 3 · engagement 5:00.00']
-].map(a=>({t:a[0],lab:a[1],sx:a[2],ep:a[3]||'',leo:!!a[4],n:a[5]||''}));
-const PROG=ALL.filter(p=>p.leo);
+['18:00','4x50 m nage libre','D'],['18:16','4x50 m nage libre','M','',0,'Léo : relayeur 3 · passage 18h20 · série 2 · couloir 6'],
+['18:31','50 m papillon','D'],['18:38','50 m papillon','M','50m papillon M'],
+['18:44','50 m dos','D'],['18:51','50 m dos','M','50m dos M'],
+['18:58','100 m 4 nages','D'],['19:38','100 m 4 nages','M','100m 4 nages M',1,'Léo : passage 19h48 · série 4 · couloir 5 · engagement 2:09.05'],
+['20:16','50 m brasse','D'],['20:24','50 m brasse','M','50m brasse M',1,'Léo : série 1 · couloir 5 · sans temps (AT)'],
+['20:31','50 m nage libre','D'],['20:37','50 m nage libre','M','50m NL M'],
+['20:43','4x50 m 4 nages','D'],['21:02','4x50 m 4 nages','M','',0,'Léo : relayeur 2 · série 1 · couloir 3 · engagement 5:00.00']
+].map(a=>({t:a[0],lab:a[1],sx:a[2],ep:a[3]||'',leo:!!(a[4]||(a[5]||'').startsWith('Léo')),n:a[5]||''}));
 const DAY='2026-12-12';let DELAY=0,NXI=-2;
 const wh=p=>new Date(DAY+'T'+p.t+':00+01:00').getTime()+DELAY*60000;
 const hm=ms=>new Date(ms).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).replace(':','h');
@@ -149,7 +156,7 @@ function nextIdx(){const n=Date.now();return PROG.findIndex(p=>wh(p)>n)}
 function selProg(i){if(!PROG[i].ep)return;S.ep=PROG[i].ep;S.ba='25m';S.val=null;$('res').classList.add('hid');draw();tab(1)}
 function setDelay(d){DELAY=Math.max(0,DELAY+d);NXI=-2;SIG='';tickProg();progAll()}
 function renderProg(){const nx=nextIdx();NXI=nx;
- let h='<div class="lbl" style="margin:0 0 4px">Samedi 12/12/2026 · AC Boulogne-Billancourt</div><div class="mu" id="cdl"></div><div class="cd" id="cd"></div>';
+ let h='<div class="lbl" style="margin:0 0 4px">Clamart · 25 m · samedi 12/12/2026</div><div class="mu" id="cdl"></div><div class="cd" id="cd"></div>';
  PROG.forEach((p,i)=>{h+=`<div class="pr ${i===nx?'nx':''} ${nx===-1||(nx>=0&&i<nx)?'done':''}" onclick="selProg(${i})"><span>${p.lab}</span><span><b>${hm(wh(p))}</b></span></div>`});
  h+=`<div class="dl"><span>Horaires indicatifs. Retard : ${DELAY} min</span><button onclick="setDelay(-5)">-5</button><button onclick="setDelay(5)">+5</button></div>`;
  $('prog').innerHTML=h}
@@ -166,11 +173,11 @@ function selAll(i){const p=ALL[i];if(!p.ep)return;S.ep=p.ep;S.ba='25m';S.val=nul
 function progAll(){const n=Date.now();let cur=-1;ALL.forEach((p,i)=>{if(wh(p)<=n)cur=i});
  const sig=PF+'|'+cur+'|'+DELAY;if(sig===SIG)return;SIG=sig;
  const rows=ALL.map((p,i)=>[p,i]).filter(([p])=>PF==='all'||(PF==='M'&&p.sx==='M')||(PF==='leo'&&p.leo));
- let h='<div class="lbl" style="margin:0 0 4px">samedi 12/12/2026 · passages de Léo · horaires indicatifs'+(DELAY?' · retard '+DELAY+' min':'')+'</div>';
+ let h='<div class="lbl" style="margin:0 0 4px">Clamart · bassin 25 m · samedi 12/12/2026 · horaires indicatifs'+(DELAY?' · retard '+DELAY+' min':'')+'</div><div class="chips" style="margin-bottom:6px">'+[['all','Tout'],['M','Messieurs'],['leo','Léo']].map(([k,l])=>`<div class="chip ${k===PF?'on':''}" onclick="setPF('${k}')">${l}</div>`).join('')+'</div>';
  if(cur>=0)h+=`<div class="mu" style="margin:6px 0">Dernier départ : ${ALL[cur].lab} ${ALL[cur].sx==='M'?'Messieurs':'Dames'} (${hm(wh(ALL[cur]))})</div>`;
  for(const [p,i] of rows){const past=wh(p)<n&&i!==cur,isc=i===cur;
-  h+=`<div class="pr ${p.leo?'nx':''} ${past?'done':''}" style="${isc?'background:#16305a;':''}${p.ep?'':'cursor:default'}" onclick="selAll(${i})"><span><b style="font-size:15px">${hm(wh(p))}</b> &nbsp;${p.lab} <span class="sm">${p.n?p.n:''}</span></span>${isc?'<span class="sm" style="color:var(--ac)">en cours</span>':''}</div>`}
- h+='<div class="sm" style="margin-top:8px">Touche une épreuve individuelle pour ouvrir son classement. Le programme complet de la réunion n’est pas encore intégré.</div>';
+  h+=`<div class="pr ${p.leo?'nx':''} ${past?'done':''}" style="${isc?'background:#16305a;':''}${p.ep?'':'cursor:default'}" onclick="selAll(${i})"><span><b style="font-size:15px">${hm(wh(p))}</b> &nbsp;${p.lab} <span class="sm">${p.sx==='M'?'Messieurs':'Dames'}</span>${p.n?'<br><span class="sm" style="color:var(--gold)">'+p.n+'</span>':''}</span>${isc?'<span class="sm" style="color:var(--ac)">en cours</span>':''}</div>`}
+ h+='<div class="sm" style="margin-top:8px">Heures = départ de l’épreuve (ouverture des portes 17h00). Touche une épreuve Messieurs pour ouvrir son classement. Le compte à rebours suit les passages de Léo.</div>';
  $('all').innerHTML=h}
 {const n=nextIdx();const q=PROG.find((p,i)=>i>=Math.max(n,0)&&p.ep)||PROG.find(p=>p.ep);if(q){S.ep=q.ep;S.ba='25m'}}
 draw();tickProg();progAll();setInterval(()=>{tickProg();progAll()},1000);
