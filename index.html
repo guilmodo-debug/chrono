@@ -172,6 +172,6 @@ function progAll(){const n=Date.now();let cur=-1;ALL.forEach((p,i)=>{if(wh(p)<=n
   h+=`<div class="pr ${p.leo?'nx':''} ${past?'done':''}" style="${isc?'background:#16305a;':''}${p.ep?'':'cursor:default'}" onclick="selAll(${i})"><span><b style="font-size:15px">${hm(wh(p))}</b> &nbsp;${p.lab} <span class="sm">${p.n?p.n:''}</span></span>${isc?'<span class="sm" style="color:var(--ac)">en cours</span>':''}</div>`}
  h+='<div class="sm" style="margin-top:8px">Touche une épreuve individuelle pour ouvrir son classement. Le programme complet de la réunion n’est pas encore intégré.</div>';
  $('all').innerHTML=h}
-{const n=nextIdx();if(n>=0){S.ep=PROG[n].ep;S.ba='25m'}}
+{const n=nextIdx();const q=PROG.find((p,i)=>i>=Math.max(n,0)&&p.ep)||PROG.find(p=>p.ep);if(q){S.ep=q.ep;S.ba='25m'}}
 draw();tickProg();progAll();setInterval(()=>{tickProg();progAll()},1000);
 </script></body></html>
